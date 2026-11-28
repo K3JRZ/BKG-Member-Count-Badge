@@ -9,7 +9,10 @@ embedded, including QRZ.com bio pages, where JavaScript is not an option.
 Paste this into a QRZ bio, WordPress HTML block, or any web page:
 
 ```html
-<a href="https://www.bkg.club/" target="_blank" rel="noopener"><img src="https://k3jrz.github.io/BKG_Badge/bkg-badge.svg" alt="Current # of BKG members"></a>
+<div style="display:inline-block;text-align:center;">
+<a href="https://www.bkg.club/" target="_blank" rel="noopener"><img src="https://k3jrz.github.io/BKG_Badge/bkg-badge.svg" alt="Current # of BKG members"></a><br>
+<small><a href="https://github.com/K3JRZ/BKG_Badge" target="_blank" rel="noopener">Created by Jeff K3JRZ. Click here to put on your website/QRZ profile.</a></small>
+</div>
 ```
 
 To make it smaller or larger, add a `width` attribute (the height scales automatically):
