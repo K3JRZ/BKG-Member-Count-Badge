@@ -15,13 +15,13 @@ SITE = "https://www.bkg.club/"
 LABEL = "Current # of BKG members:"
 EMOJI_LEFT, EMOJI_RIGHT = "🤜", "🤛"
 BG_COLOR = "#111111"
-BRASS = "#d4a72c"        # text color (guess: swap in the site's --brass value)
-BLOOD_RED = "#9b0d0d"    # drop shadow (guess: swap in the site's --blood-red value)
+BRASS = "#cfb143"        # text color
+BLOOD_RED = "#87150d"    # drop shadow
 FONT_FILE = "Bangers-subset.woff2"   # embedded so the badge works inside <img>
 FONT_FAMILY = "'Bangers', cursive"
 FONT_SIZE = 24
-SCALE = 2            # 1 = 360x44, 2 = 720x88 ...
-BASE_W, BASE_H = 360, 44
+SCALE = 2            # 1 = 400x44, 2 = 800x88 ...
+BASE_W, BASE_H = 400, 44
 # -------------------------------------------------------------------------
 
 
@@ -56,20 +56,25 @@ def font_face_css():
 def build_svg(count):
     w, h = BASE_W, BASE_H
     cx, cy = w / 2, 30
-    content = (f"{html.escape(LABEL)} {EMOJI_LEFT} {count} {EMOJI_RIGHT}")
+    def content(hide_emoji):
+        # Emoji are full-color and ignore "fill", so in the shadow/glow layers
+        # they are kept (to preserve spacing) but hidden.
+        vis = ' visibility="hidden"' if hide_emoji else ""
+        return (f"{html.escape(LABEL)} <tspan{vis}>{EMOJI_LEFT}</tspan> "
+                f"{count} <tspan{vis}>{EMOJI_RIGHT}</tspan>")
 
-    def layer(fill, dx=0, dy=0, extra=""):
+    def layer(fill, dx=0, dy=0, extra="", shadow=True):
         return (f'<text x="{cx + dx}" y="{cy + dy}" fill="{fill}" text-anchor="middle" '
                 f'font-family="{FONT_FAMILY}" font-size="{FONT_SIZE}" letter-spacing="0.5"{extra}>'
-                f"{content}</text>")
+                f"{content(shadow)}</text>")
 
-    # Mimics: text-shadow: 3px 3px 0 red, -2px -2px 0 #000, 0 0 20px brass
+    # Mimics: text-shadow: red offset, black offset, brass glow
     # (drawn back to front: glow, black, red, then the text itself)
     layers = (
         layer(BRASS, extra=' filter="url(#glow)" opacity="0.7"')
-        + layer("#000000", -1.5, -1.5)
-        + layer(BLOOD_RED, 2.5, 2.5)
-        + layer(BRASS)
+        + layer("#000000", -1, -1)
+        + layer(BLOOD_RED, 1.5, 1.5)
+        + layer(BRASS, shadow=False)
     )
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w * SCALE}" height="{h * SCALE}" '
