@@ -47,7 +47,9 @@ static file, so bkg.club is only contacted about 24 times a day in total.
 ## Customize
 
 Edit the constants at the top of `generate_badge.py`: label text, emoji,
-colors, and `SCALE`.
+colors, font size, and `SCALE`. The badge uses the Bangers font, embedded in the
+SVG (a subset is stored in `Bangers-subset.woff2`) so it displays correctly even
+when used as an `<img>`.
 
 ## Notes
 
@@ -64,3 +66,5 @@ colors, and `SCALE`.
 ## License
 
 MIT License. See the `LICENSE` file.
+
+The Bangers font is by Vernon Adams and The Bangers Project Authors, licensed under the SIL Open Font License 1.1 (see `Bangers-OFL.txt`).
