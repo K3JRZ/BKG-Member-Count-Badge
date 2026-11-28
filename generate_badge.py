@@ -21,7 +21,7 @@ FONT_FILE = "Bangers-subset.woff2"   # embedded so the badge works inside <img>
 FONT_FAMILY = "'Bangers', cursive"
 FONT_SIZE = 24
 LETTER_SPACING = 0.5
-SCALE = 2            # 1 = normal size, 2 = double, ... (width adjusts to the text)
+SCALE = 2            # any number works: 1, 1.5, 2, 2.5, 3 ... (width adjusts to the text)
 HEIGHT = 44
 PADDING = 22         # space between the badge edge and the emoji, in base units
 EMOJI_GAP = 8        # space around the middle emoji
@@ -107,7 +107,7 @@ def build_svg(count):
                 f'text-anchor="{anchor}">{ch}</text>')
 
     return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{round(w * SCALE)}" height="{h * SCALE}" '
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{round(w * SCALE)}" height="{round(h * SCALE)}" '
         f'viewBox="0 0 {w} {h}" role="img" aria-label="Current number of BKG members: {count}">'
         f"<defs><style>{font_face_css()}</style>"
         f'<filter id="glow" x="-10%" y="-60%" width="120%" height="220%">'
