@@ -21,8 +21,12 @@ FONT_FILE = "Bangers-subset.woff2"   # embedded so the badge works inside <img>
 FONT_FAMILY = "'Bangers', cursive"
 FONT_SIZE = 24
 LETTER_SPACING = 0.5
-SCALE = 1.5            # any number works: 1, 1.5, 2, 2.5, 3 ... (width adjusts to the text)
-HEIGHT = 44
+SCALE = 2            # any number works: 1, 1.5, 2, 2.5, 3 ... (width adjusts to the text)
+HEIGHT = 54          # total badge height (main line + credit line)
+CREDIT = "Created by Jeff | K3JRZ | BKG #454 | Delaware OG"
+CREDIT_FONT = "Arial, Helvetica, sans-serif"
+CREDIT_SIZE = 10
+CREDIT_Y = 46        # baseline of the credit line
 PADDING = 22         # space between the badge edge and the emoji, in base units
 EMOJI_GAP = 8        # space around the middle emoji
 RIGHT_EMOJI_GAP = 12 # space between the number and the right-hand emoji
@@ -117,6 +121,8 @@ def build_svg(count):
         f'{emoji(EMOJI_LEFT, left_emoji_cx, "middle")}'
         f"{stack(num, num_x)}"
         f'{emoji(EMOJI_RIGHT, right_emoji_x, "start")}'
+        f'<text x="{w / 2:.1f}" y="{CREDIT_Y}" fill="{BRASS}" text-anchor="middle" '
+        f'font-family="{CREDIT_FONT}" font-size="{CREDIT_SIZE}">{html.escape(CREDIT)}</text>'
         f"</svg>\n"
     )
 
