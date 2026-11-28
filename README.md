@@ -15,7 +15,7 @@ No GitHub account, no setup. Just paste this into a QRZ bio, WordPress HTML bloc
 ```html
 <div style="display:inline-block;text-align:center;">
 <a href="https://www.bkg.club/" target="_blank" rel="noopener"><img src="https://k3jrz.github.io/BKG_Badge/bkg-badge.svg" alt="Current # of BKG members"></a><br>
-<span style="font-size:13px;"><a href="https://github.com/K3JRZ/BKG_Badge" target="_blank" rel="noopener">Click here to put on your website/QRZ profile.</a></span>
+<span style="font-size:13px;"><a href="https://github.com/K3JRZ/BKG_Badge" target="_blank" rel="noopener">Click here to put the BKG Members Count on your website/QRZ profile.</a></span>
 </div>
 ```
 
