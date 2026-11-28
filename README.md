@@ -4,9 +4,9 @@ A live badge showing the current number of **Brass Knuckle Gang** members
 (data from [bkg.club](https://www.bkg.club/)). It works anywhere an image can be
 embedded, including QRZ.com bio pages, where JavaScript is not an option.
 
-## Use it
+## Use it (this is all most people need)
 
-Paste this into a QRZ bio, WordPress HTML block, or any web page:
+No GitHub account, no setup. Just paste this into a QRZ bio, WordPress HTML block, or any web page:
 
 ```html
 <div style="display:inline-block;text-align:center;">
@@ -35,7 +35,10 @@ A GitHub Action (`.github/workflows/update-badge.yml`) runs hourly, runs
 GitHub Pages serves those files. Everyone who embeds the badge loads the same
 static file, so bkg.club is only contacted about 24 times a day in total.
 
-## Set up your own copy
+## Host your own copy (optional)
+
+Most people can skip this section. It's only for someone who wants to run their own
+separate copy of the badge instead of using the shared one above.
 
 1. Create a **public** repository named `BKG_Badge` and upload these files,
    keeping the `.github/workflows/` folder structure.
@@ -64,7 +67,7 @@ when used as an `<img>`.
 - The script reads the `MEMBERS:` line on the bkg.club home page, falling back
   to the highest `BKG #` number. If that page changes, the script exits with
   an error and the last good badge stays in place.
-- Unofficial fan-made project, not affiliated with the Brass Knuckle Gang.
+- Created by Jeff, K3JRZ (BKG #454 Delaware OG).
 
 ## License
 
