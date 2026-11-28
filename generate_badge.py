@@ -73,7 +73,7 @@ def build_svg(count):
     layers = (
         layer(BRASS, extra=' filter="url(#glow)" opacity="0.7"')
         + layer("#000000", -1, -1)
-        + layer(BLOOD_RED, 1.5, 1.5)
+        + layer(BLOOD_RED, 1.0, 1.0)
         + layer(BRASS, shadow=False)
     )
     return (
