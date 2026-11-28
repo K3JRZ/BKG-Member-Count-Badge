@@ -20,9 +20,24 @@ BLOOD_RED = "#87150d"    # drop shadow
 FONT_FILE = "Bangers-subset.woff2"   # embedded so the badge works inside <img>
 FONT_FAMILY = "'Bangers', cursive"
 FONT_SIZE = 24
-SCALE = 2            # 1 = 400x44, 2 = 800x88 ...
-BASE_W, BASE_H = 400, 44
+LETTER_SPACING = 0.5
+SCALE = 2            # 1 = normal size, 2 = double, ... (width adjusts to the text)
+HEIGHT = 44
+PADDING = 22         # space between the badge edge and the emoji, in base units
+EMOJI_GAP = 8        # space between the text and each emoji
+EMOJI_EM = 1.3       # estimated emoji width, in multiples of FONT_SIZE
 # -------------------------------------------------------------------------
+
+# Glyph advance widths of the embedded Bangers subset, used to lay out the
+# badge without needing any extra libraries.
+UPEM = 1000
+ADV = {' ': 195, '!': 263, '"': 421, '#': 626, '$': 442, '%': 799, '&': 535, "'": 202, '(': 334, ')': 331, '*': 423, '+': 330, ',': 197, '-': 360, '.': 209, '/': 551, '0': 474, '1': 320, '2': 467, '3': 458, '4': 459, '5': 450, '6': 478, '7': 339, '8': 518, '9': 489, ':': 195, ';': 262, '<': 316, '=': 350, '>': 288, '?': 438, '@': 987, 'A': 433, 'B': 428, 'C': 414, 'D': 441, 'E': 341, 'F': 341, 'G': 499, 'H': 442, 'I': 200, 'J': 279, 'K': 462, 'L': 302, 'M': 619, 'N': 453, 'O': 493, 'P': 379, 'Q': 525, 'R': 444, 'S': 430, 'T': 362, 'U': 419, 'V': 379, 'W': 601, 'X': 411, 'Y': 384, 'Z': 431, '[': 319, '\\': 510, ']': 313, '^': 400, '_': 401, '`': 358, 'a': 433, 'b': 428, 'c': 414, 'd': 441, 'e': 341, 'f': 341, 'g': 499, 'h': 441, 'i': 202, 'j': 279, 'k': 462, 'l': 302, 'm': 619, 'n': 452, 'o': 493, 'p': 379, 'q': 525, 'r': 444, 's': 430, 't': 362, 'u': 419, 'v': 379, 'w': 601, 'x': 411, 'y': 384, 'z': 431, '{': 281, '|': 248, '}': 273, '~': 421}
+
+
+def text_width(s):
+    avg = sum(ADV.values()) / len(ADV)
+    units = sum(ADV.get(ch, avg) for ch in s)
+    return units * FONT_SIZE / UPEM + LETTER_SPACING * len(s)
 
 
 def fetch(url):
@@ -54,36 +69,46 @@ def font_face_css():
 
 
 def build_svg(count):
-    w, h = BASE_W, BASE_H
-    cx, cy = w / 2, 30
-    def content(hide_emoji):
-        # Emoji are full-color and ignore "fill", so in the shadow/glow layers
-        # they are kept (to preserve spacing) but hidden.
-        vis = ' visibility="hidden"' if hide_emoji else ""
-        return (f"{html.escape(LABEL)} <tspan{vis}>{EMOJI_LEFT}</tspan> "
-                f"{count} <tspan{vis}>{EMOJI_RIGHT}</tspan>")
+    label = f"{LABEL} {count}"
+    tw = text_width(label)
+    ew = EMOJI_EM * FONT_SIZE
+    total = ew + EMOJI_GAP + tw + EMOJI_GAP + ew
+    w = round(total + 2 * PADDING, 1)
+    h = HEIGHT
+    base_y = 30
 
-    def layer(fill, dx=0, dy=0, extra="", shadow=True):
-        return (f'<text x="{cx + dx}" y="{cy + dy}" fill="{fill}" text-anchor="middle" '
-                f'font-family="{FONT_FAMILY}" font-size="{FONT_SIZE}" letter-spacing="0.5"{extra}>'
-                f"{content(shadow)}</text>")
+    text_x = (w - total) / 2 + ew + EMOJI_GAP     # where the Bangers text starts
+    text_end = text_x + tw
+
+    def layer(fill, dx=0.0, dy=0.0, extra=""):
+        return (f'<text x="{text_x + dx:.1f}" y="{base_y + dy}" fill="{fill}" '
+                f'font-family="{FONT_FAMILY}" font-size="{FONT_SIZE}" '
+                f'letter-spacing="{LETTER_SPACING}"{extra}>{html.escape(label)}</text>')
+
+    def emoji(ch, x, anchor):
+        # Emoji are drawn once, with no shadow or glow, so they never appear doubled.
+        return (f'<text x="{x:.1f}" y="{base_y}" font-size="{FONT_SIZE}" '
+                f'text-anchor="{anchor}">{ch}</text>')
 
     # Mimics: text-shadow: red offset, black offset, brass glow
     # (drawn back to front: glow, black, red, then the text itself)
     layers = (
         layer(BRASS, extra=' filter="url(#glow)" opacity="0.7"')
         + layer("#000000", -1, -1)
-        + layer(BLOOD_RED, 1.0, 1.0)
-        + layer(BRASS, shadow=False)
+        + layer(BLOOD_RED, 1.5, 1.5)
+        + layer(BRASS)
     )
     return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w * SCALE}" height="{h * SCALE}" '
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{round(w * SCALE)}" height="{h * SCALE}" '
         f'viewBox="0 0 {w} {h}" role="img" aria-label="Current number of BKG members: {count}">'
         f"<defs><style>{font_face_css()}</style>"
         f'<filter id="glow" x="-10%" y="-60%" width="120%" height="220%">'
         f'<feGaussianBlur stdDeviation="3"/></filter></defs>'
         f'<rect width="{w}" height="{h}" rx="8" fill="{BG_COLOR}"/>'
-        f"{layers}</svg>\n"
+        f"{layers}"
+        f'{emoji(EMOJI_LEFT, text_x - EMOJI_GAP, "end")}'
+        f'{emoji(EMOJI_RIGHT, text_end + EMOJI_GAP, "start")}'
+        f"</svg>\n"
     )
 
 
