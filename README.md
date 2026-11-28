@@ -1,4 +1,4 @@
-# BKG member-count badge
+# BKG Member Count Badge
 
 A live badge showing the current number of **Brass Knuckle Gang** members
 (data from [bkg.club](https://www.bkg.club/)). It works anywhere an image can be
@@ -14,20 +14,20 @@ No GitHub account, no setup. Just paste this into a QRZ bio, WordPress HTML bloc
 
 ```html
 <div style="display:inline-block;text-align:center;">
-<a href="https://www.bkg.club/" target="_blank" rel="noopener"><img src="https://k3jrz.github.io/BKG_Badge/bkg-badge.svg" alt="Current # of BKG members"></a><br>
-<span style="font-size:13px;"><a href="https://github.com/K3JRZ/BKG_Badge" target="_blank" rel="noopener">Click here to put the BKG Members Count on your website/QRZ profile.</a></span>
+<a href="https://www.bkg.club/" target="_blank" rel="noopener"><img src="https://k3jrz.github.io/BKG-Member-Count-Badge/bkg-badge.svg" alt="Current # of BKG members"></a><br>
+<span style="font-size:13px;"><a href="https://github.com/K3JRZ/BKG-Member-Count-Badge" target="_blank" rel="noopener">Click here to put the BKG Members Count on your website/QRZ profile</a></span>
 </div>
 ```
 
 To make it smaller or larger, add a `width` attribute (the height scales automatically;
-the badge is about 852 x 108 pixels by default):
+the badge is about 639 x 81 pixels by default):
 
 ```html
-<img src="https://k3jrz.github.io/BKG_Badge/bkg-badge.svg" width="400" alt="Current # of BKG members">
+<img src="https://k3jrz.github.io/BKG-Member-Count-Badge/bkg-badge.svg" width="400" alt="Current # of BKG members">
 ```
 
 The raw number is also available as JSON at
-`https://k3jrz.github.io/BKG_Badge/bkg-count.json`.
+`https://k3jrz.github.io/BKG-Member-Count-Badge/bkg-count.json`.
 
 The count refreshes about once an hour. Browsers and QRZ may cache the image
 a little longer; add `?v=2` to the image URL to force a refresh.
@@ -45,7 +45,7 @@ static file, so bkg.club is only contacted about 24 times a day in total.
 Most people can skip this section. It's only for someone who wants to run their own
 separate copy of the badge instead of using the shared one above.
 
-1. Create a **public** repository named `BKG_Badge` and upload all of these files,
+1. Create a **public** repository named `BKG-Member-Count-Badge` and upload all of these files,
    keeping the `.github/workflows/` folder structure. `generate_badge.py` needs
    `Bangers-subset.woff2` in the same folder.
 2. **Settings → Pages → Build and deployment**: Source = *Deploy from a branch*,
@@ -53,7 +53,7 @@ separate copy of the badge instead of using the shared one above.
 3. **Actions** tab → *Update BKG badge* → **Run workflow** to run it once now.
    (If Actions asks you to enable workflows, do that first.)
 4. After a minute or two, open
-   `https://k3jrz.github.io/BKG_Badge/bkg-badge.svg` to confirm it works,
+   `https://k3jrz.github.io/BKG-Member-Count-Badge/bkg-badge.svg` to confirm it works,
    then replace `k3jrz` in the embed code above with your GitHub username.
    If you want your own name on the badge, change `CREDIT` in `generate_badge.py` (see Customize).
 
