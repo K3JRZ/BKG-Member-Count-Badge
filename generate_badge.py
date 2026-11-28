@@ -24,7 +24,8 @@ LETTER_SPACING = 0.5
 SCALE = 2            # 1 = normal size, 2 = double, ... (width adjusts to the text)
 HEIGHT = 44
 PADDING = 22         # space between the badge edge and the emoji, in base units
-EMOJI_GAP = 8        # space between the text and each emoji
+EMOJI_GAP = 8        # space around the middle emoji
+RIGHT_EMOJI_GAP = 12 # space between the number and the right-hand emoji
 EMOJI_EM = 1.3       # estimated emoji width, in multiples of FONT_SIZE
 # -------------------------------------------------------------------------
 
@@ -69,35 +70,42 @@ def font_face_css():
 
 
 def build_svg(count):
-    label = f"{LABEL} {count}"
-    tw = text_width(label)
+    num = str(count)
+    tw_label = text_width(LABEL)
+    tw_num = text_width(num)
     ew = EMOJI_EM * FONT_SIZE
-    total = ew + EMOJI_GAP + tw + EMOJI_GAP + ew
+
+    # Layout, left to right:  LABEL  [emoji]  NUMBER  [emoji]
+    total = tw_label + EMOJI_GAP + ew + EMOJI_GAP + tw_num + RIGHT_EMOJI_GAP + ew
     w = round(total + 2 * PADDING, 1)
     h = HEIGHT
     base_y = 30
 
-    text_x = (w - total) / 2 + ew + EMOJI_GAP     # where the Bangers text starts
-    text_end = text_x + tw
+    label_x = PADDING
+    left_emoji_cx = label_x + tw_label + EMOJI_GAP + ew / 2   # centre of the emoji slot
+    num_x = label_x + tw_label + EMOJI_GAP + ew + EMOJI_GAP
+    right_emoji_x = num_x + tw_num + RIGHT_EMOJI_GAP
 
-    def layer(fill, dx=0.0, dy=0.0, extra=""):
-        return (f'<text x="{text_x + dx:.1f}" y="{base_y + dy}" fill="{fill}" '
+    def layer(txt, x, fill, dx=0.0, dy=0.0, extra=""):
+        return (f'<text x="{x + dx:.1f}" y="{base_y + dy}" fill="{fill}" '
                 f'font-family="{FONT_FAMILY}" font-size="{FONT_SIZE}" '
-                f'letter-spacing="{LETTER_SPACING}"{extra}>{html.escape(label)}</text>')
+                f'letter-spacing="{LETTER_SPACING}"{extra}>{html.escape(txt)}</text>')
+
+    def stack(txt, x):
+        # Mimics: text-shadow: red offset, black offset, brass glow
+        # (drawn back to front: glow, black, red, then the text itself)
+        return (
+            layer(txt, x, BRASS, extra=' filter="url(#glow)" opacity="0.7"')
+            + layer(txt, x, "#000000", -1, -1)
+            + layer(txt, x, BLOOD_RED, 1.5, 1.5)
+            + layer(txt, x, BRASS)
+        )
 
     def emoji(ch, x, anchor):
         # Emoji are drawn once, with no shadow or glow, so they never appear doubled.
         return (f'<text x="{x:.1f}" y="{base_y}" font-size="{FONT_SIZE}" '
                 f'text-anchor="{anchor}">{ch}</text>')
 
-    # Mimics: text-shadow: red offset, black offset, brass glow
-    # (drawn back to front: glow, black, red, then the text itself)
-    layers = (
-        layer(BRASS, extra=' filter="url(#glow)" opacity="0.7"')
-        + layer("#000000", -1, -1)
-        + layer(BLOOD_RED, 1.5, 1.5)
-        + layer(BRASS)
-    )
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{round(w * SCALE)}" height="{h * SCALE}" '
         f'viewBox="0 0 {w} {h}" role="img" aria-label="Current number of BKG members: {count}">'
@@ -105,9 +113,10 @@ def build_svg(count):
         f'<filter id="glow" x="-10%" y="-60%" width="120%" height="220%">'
         f'<feGaussianBlur stdDeviation="3"/></filter></defs>'
         f'<rect width="{w}" height="{h}" rx="8" fill="{BG_COLOR}"/>'
-        f"{layers}"
-        f'{emoji(EMOJI_LEFT, text_x - EMOJI_GAP, "end")}'
-        f'{emoji(EMOJI_RIGHT, text_end + EMOJI_GAP, "start")}'
+        f"{stack(LABEL, label_x)}"
+        f'{emoji(EMOJI_LEFT, left_emoji_cx, "middle")}'
+        f"{stack(num, num_x)}"
+        f'{emoji(EMOJI_RIGHT, right_emoji_x, "start")}'
         f"</svg>\n"
     )
 
